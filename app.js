@@ -349,7 +349,9 @@ document.onsubmit = async (e) => {
     !confirm('Melebihi saldo pos. Lanjutkan?')
   )
     return;
+  const label = tombol.textContent;
   tombol.disabled = true;
+  tombol.textContent = 'Mohon tunggu...';
   try {
     if (f.id === 'login') {
       await api({ aksi: 'login', ...v });
@@ -399,8 +401,10 @@ document.onsubmit = async (e) => {
       terakhir = '';
       toast('Tersimpan');
     }
+    tombol.textContent = label;
     tampil();
   } catch (err) {
+    tombol.textContent = label;
     toast(err.message);
   }
   tombol.disabled = false;
