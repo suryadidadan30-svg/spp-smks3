@@ -1,6 +1,23 @@
 const $ = (s) => document.querySelector(s);
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const angka = new Intl.NumberFormat('id-ID');
+const rp = (n) => 'Rp ' + angka.format(Math.round(n));
+const tglJkt = new Intl.DateTimeFormat('sv', { timeZone: 'Asia/Jakarta' });
+// Kelompokkan sekali per data, supaya tidak menyisir semua transaksi berulang kali
+const simpananKelompok = new WeakMap();
+function kelompok(daftar) {
+  let m = simpananKelompok.get(daftar);
+  if (!m) {
+    m = new Map();
+    for (const x of daftar) {
+      const k = x.nis + '|' + x.kode_pos;
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(x);
+    }
+    simpananKelompok.set(daftar, m);
+  }
+  return m;
+}
 let token = localStorage.token,
   D = JSON.parse(localStorage.data || 'null'),
   hal = 'Dashboard',
@@ -59,14 +76,11 @@ function hitung(s, p) {
   let kali = berjalan;
   if (p.jenis === 'Semester') kali = (berjalan >= 1) + (berjalan >= 7);
   if (p.jenis === 'Sekali') kali = berjalan >= (((+p.bulan_tempo || 7) + 5) % 12) + 1 ? 1 : 0;
-  const bayar = D.transaksi
-    .filter(
-      (t) =>
-        String(t.nis) === String(s.nis) && t.kode_pos === p.kode && +(t.tahun || 2026) === D.tahun,
-    )
+  const bayar = (kelompok(D.transaksi).get(s.nis + '|' + p.kode) || [])
+    .filter((t) => +(t.tahun || 2026) === D.tahun)
     .reduce((a, t) => a + +t.jumlah, 0);
   const jadwal = jadwalDari(s.nis, p.kode);
-  const hariIni = new Date().toLocaleDateString('sv', { timeZone: 'Asia/Jakarta' });
+  const hariIni = tglJkt.format(kini);
   const tempo = jadwal.length
     ? jumlah(jadwal.filter((a) => a.jatuh_tempo <= hariIni).map((a) => ({ jumlah: a.nominal })))
     : p.kode === 'LALU'
@@ -92,8 +106,7 @@ const opsiSiswa = () =>
   D.siswa
     .map((s) => `<option value="${esc(s.nis)}">${esc(s.nama)} - ${esc(s.kelas)}</option>`)
     .join('');
-const jadwalDari = (id, kode) =>
-  D.angsuran.filter((a) => String(a.nis) === String(id) && a.kode_pos === kode);
+const jadwalDari = (id, kode) => kelompok(D.angsuran).get(id + '|' + kode) || [];
 let ang = { nis: '', kode: '', baris: [] };
 let tempel = '';
 let pratinjau = null;
@@ -314,7 +327,10 @@ function tampil() {
   $('main').innerHTML = `<h2 class="noprint">${hal}</h2>` + HAL[hal]();
 }
 document.onclick = async (e) => {
-  const no = e.target.dataset.batal;
+  // klik bisa mengenai tulisan/ikon di dalam tombol, jadi cari tombolnya
+  const sasaran = e.target.closest('[data-h], [data-batal]');
+  if (!sasaran) return;
+  const no = sasaran.dataset.batal;
   if (no) {
     const alasan = prompt('Batalkan seluruh kwitansi ' + no + '? Tulis alasannya:');
     if (alasan)
@@ -326,7 +342,7 @@ document.onclick = async (e) => {
       }
     return;
   }
-  const h = e.target.dataset.h;
+  const h = sasaran.dataset.h;
   if (h === 'keluar') keluar();
   else if (h) {
     hal = h;
@@ -431,11 +447,8 @@ Object.assign(HAL, {
   Rekap() {
     const baris = (nama, daftar) => {
       const n = daftar.reduce((a, [s, p]) => a + hitung(s, p).tunggak, 0);
-      const b = jumlah(
-        D.transaksi.filter((t) =>
-          daftar.some(([s, p]) => String(s.nis) === String(t.nis) && p.kode === t.kode_pos),
-        ),
-      );
+      const bayaran = kelompok(D.transaksi);
+      const b = daftar.reduce((a, [s, p]) => a + jumlah(bayaran.get(s.nis + '|' + p.kode) || []), 0);
       return `<tr><td>${esc(nama)}</td><td>${rp(b)}</td><td class="merah">${rp(n)}</td></tr>`;
     };
     const semua = D.siswa.flatMap((s) => terapan(s).map((p) => [s, p]));
