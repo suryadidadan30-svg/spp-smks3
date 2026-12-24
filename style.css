@@ -200,3 +200,80 @@ button:focus-visible {
   border-top: 4px solid var(--a);
   text-align: center;
 }
+
+/* ikon menu & tombol sembunyikan */
+nav svg,
+#tombolMenu svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  overflow-y: auto;
+}
+#tombolMenu {
+  position: fixed;
+  top: 18px;
+  left: 232px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  padding: 0;
+}
+main h2 {
+  margin: 0 0 16px 52px;
+  line-height: 40px;
+}
+.tutup nav {
+  display: none;
+}
+.tutup main {
+  margin-left: 0;
+}
+.tutup #tombolMenu {
+  left: 12px;
+}
+@media (max-width: 760px) {
+  #tombolMenu {
+    top: 10px;
+    left: 12px;
+  }
+  nav button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 48px;
+    white-space: nowrap;
+  }
+  main {
+    padding-top: 10px;
+  }
+  .tutup main {
+    padding-bottom: 12px;
+  }
+}
+@media print {
+  nav,
+  #tombolMenu {
+    display: none !important;
+  }
+  main,
+  .tutup main {
+    margin: 0;
+  }
+  main h2 {
+    margin-left: 0;
+  }
+}

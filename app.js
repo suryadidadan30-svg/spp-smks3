@@ -265,6 +265,23 @@ const HAL = {
   },
 };
 
+// Ikon menu (SVG garis, tanpa pustaka luar)
+const IKON = {
+  Dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z',
+  Pembayaran: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  Siswa: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',
+  Tunggakan: 'M12 3l10 18H2zM12 10v5M12 18v.01',
+  Angsuran: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  Tabungan: 'M3 7h16v13H3zM3 7l13-4v4M15 13h4',
+  Pengeluaran: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+  'Buku Kas': 'M5 4h14v17H7a2 2 0 010-4h12M5 19V4',
+  Rekap: 'M4 20h16M7 20v-7M12 20V5M17 20v-11',
+  Pengaturan: 'M4 7h16M4 17h16M9 4v6M15 14v6',
+  keluar: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
+};
+const ikon = (k) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
+
 function tampil() {
   if (D) {
     D.angsuran ||= [];
@@ -291,9 +308,9 @@ function tampil() {
       'Rekap',
       ...(D.user.peran === 'ADMIN' ? ['Pengaturan'] : []),
     ]
-      .map((k) => `<button class="${k === hal ? 'on' : ''}" data-h="${k}">${k}</button>`)
+      .map((k) => `<button class="${k === hal ? 'on' : ''}" data-h="${k}">${ikon(k)}<span>${k}</span></button>`)
       .join('') +
-    '<button data-h="keluar">Keluar</button>';
+    `<button data-h="keluar">${ikon('keluar')}<span>Keluar</span></button>`;
   $('main').innerHTML = `<h2 class="noprint">${hal}</h2>` + HAL[hal]();
 }
 document.onclick = async (e) => {
@@ -556,3 +573,12 @@ document.addEventListener('click', (e) => {
   });
   tampil();
 });
+
+// Sembunyikan / tampilkan menu; pilihan diingat di perangkat ini
+function aturMenu(sembunyi) {
+  $('#app').classList.toggle('tutup', sembunyi);
+  $('#tombolMenu').setAttribute('aria-expanded', String(!sembunyi));
+  localStorage.menuTutup = sembunyi ? '1' : '';
+}
+$('#tombolMenu').addEventListener('click', () => aturMenu(!$('#app').classList.contains('tutup')));
+aturMenu(localStorage.menuTutup === '1');
