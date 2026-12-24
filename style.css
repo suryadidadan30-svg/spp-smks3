@@ -319,3 +319,18 @@ main h2 {
   font-size: 20px;
   margin-top: 0;
 }
+/* foto di atas form, ukuran foto tetap */
+#login {
+  grid-template-columns: 1fr;
+  max-width: 475px;
+  margin: 5vh auto;
+}
+#login img {
+  height: auto;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  #login {
+    margin: 12px auto;
+  }
+}
