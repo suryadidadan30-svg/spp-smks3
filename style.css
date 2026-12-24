@@ -277,3 +277,38 @@ main h2 {
     margin-left: 0;
   }
 }
+
+/* foto di kiri, form di kanan */
+#login {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  max-width: 960px;
+  margin: 12vh auto;
+  padding: 0;
+  overflow: hidden;
+}
+#login img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#login > div {
+  align-self: center;
+  padding: 20px;
+}
+@media (max-width: 992px) {
+  #login {
+    margin: 5vh 16px;
+  }
+}
+@media (max-width: 760px) {
+  #login {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    margin: 12px auto;
+    width: calc(100% - 24px);
+  }
+  #login img {
+    height: auto;
+  }
+}
